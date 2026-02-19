@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mesures alignées – Associer et adapter les indicateurs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --border-subtle: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #ecfdf3;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 0.3rem;
+    }
+
+    .subtitle {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .intro-box {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.85rem 0.95rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .intro-emoji {
+      font-size: 1.2rem;
+      margin-right: 0.35rem;
+    }
+
+    .intro-box ul {
+      margin: 0.35rem 0 0.15rem;
+      padding-left: 1.1rem;
+      font-size: 0.88rem;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    button {
+      border: none;
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+    }
+
+    .badge-emoji {
+      font-size: 1rem;
+    }
+
+    .score-chip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1.6fr 2.1fr;
+      gap: 0.9rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 900px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .panel-title .emoji {
+      font-size: 1.1rem;
+    }
+
+    .panel-subtext {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .scenario-box {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 0.7rem;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .scenario-label {
+      position: absolute;
+      top: -0.55rem;
+      left: 0.7rem;
+      background: #ffffff;
+      padding: 0 0.4rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .scenario-vital {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .option-card {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 0.6rem 0.7rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      font-size: 0.88rem;
+    }
+
+    .option-card.disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .option-icon {
+      font-size: 1.1rem;
+      margin-top: 0.05rem;
+    }
+
+    .option-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .option-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .option-card:hover:not(.disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+    }
+
+    .option-card.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .option-card.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-top: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .feedback-box {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .feedback-title {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .feedback-title .emoji {
+      font-size: 1rem;
+    }
+
+    .feedback-text {
+      font-size: 0.84rem;
+    }
+
+    .aligned-indicator {
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 8px;
+      background: #eef2ff;
+      border: 1px solid #e5e7eb;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="intro-screen">
+      <h1>Mesures alignées – Associer et adapter les indicateurs</h1>
+      <p class="subtitle">
+        Entraînez-vous à choisir le bon <strong>indicateur aligné</strong> et à adapter sa formulation à des projets réels,
+        tout en préservant le cœur des indicateurs du Peace Impact Framework.
+      </p>
+
+      <div class="intro-box">
+        <div><span class="intro-emoji">📏</span><strong>Contexte&nbsp;:</strong></div>
+        <p>
+          Le Peace Impact Framework comprend un petit ensemble d’<strong>indicateurs alignés</strong> qui peuvent être utilisés
+          dans différents pays et projets. Sur le terrain, les équipes doivent souvent <strong>adapter la formulation</strong>
+          pour qu’elle ait du sens dans leur contexte, tout en gardant le même construit de base pour permettre la comparaison.
+        </p>
+        <div><span class="intro-emoji">🎮</span><strong>Votre mission&nbsp;:</strong></div>
+        <ul>
+          <li>Lisez la description du projet ou de l’initiative.</li>
+          <li>Choisissez l’option qui correspond le mieux à l’<strong>indicateur aligné du PIF</strong> et à une bonne adaptation locale.</li>
+          <li>Affichez l’indicateur aligné sous-jacent et une brève explication après votre réponse.</li>
+        </ul>
+        <p style="margin-top:0.35rem;font-size:0.84rem;color:var(--text-muted);">
+          Concentrez-vous sur le <em>construit</em> de l’indicateur (ce qu’il mesure réellement), et pas uniquement sur les mots exacts.
+        </p>
+        <div class="center" style="margin-top:0.6rem;">
+          <button class="primary" id="start-btn">Commencer le jeu</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-screen" class="hidden">
+      <div class="top-row">
+        <div class="badge">
+          <span class="badge-emoji">🧪</span>
+          <span>Scénario <span id="scenario-number">1</span> sur <span id="scenario-total">6</span></span>
+        </div>
+        <div class="badge">
+          <span class="badge-emoji">⭐</span>
+          <span class="score-chip" id="score-chip">Score : 0 / 0</span>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="panel">
+          <div class="panel-title">
+            <span class="emoji">📋</span>
+            <span>Description du projet</span>
+          </div>
+          <div class="panel-subtext">
+            Lisez comment le projet cherche à comprendre les dynamiques de paix et de conflit. Quel indicateur aligné choisiriez-vous&nbsp;?
+          </div>
+
+          <div class="scenario-box">
+            <div class="scenario-label">Scénario</div>
+            <div id="scenario-text"></div>
+            <div class="scenario-vital" id="scenario-vital"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span class="emoji">🧩</span>
+            <span>Choisir l’indicateur aligné</span>
+          </div>
+          <div class="panel-subtext">
+            Sélectionnez l’option qui correspond le mieux à l’<strong>indicateur aligné du PIF</strong> et à une adaptation pertinente au contexte.
+          </div>
+
+          <div class="options-list" id="options-list">
+            <!-- Options insérées par JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="feedback-box" id="feedback-box">
+          <div class="feedback-title">
+            <span class="emoji" id="feedback-emoji">💡</span>
+            <span id="feedback-title-text">Répondez au scénario pour voir le retour.</span>
+          </div>
+          <div class="feedback-text" id="feedback-text">
+            Cliquez sur une des options à droite pour vérifier votre compréhension des indicateurs alignés et de leurs adaptations.
+          </div>
+          <div class="aligned-indicator hidden" id="aligned-indicator-box">
+            <strong>Indicateur aligné PIF sous-jacent :</strong>
+            <div id="aligned-indicator-text"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="secondary" id="restart-btn">Recommencer</button>
+          <button class="primary" id="next-btn" disabled>Scénario suivant</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const scenarios = [
+      // 1. Sécurité – Violence physique
+      {
+        id: "s1",
+        vitalSign: "Violence physique / Sécurité",
+        project:
+          "Un projet de police de proximité intervient dans trois quartiers urbains où les habitant·e·s signalent des vols fréquents et du harcèlement. " +
+          "L’équipe souhaite une manière simple et comparable de suivre, au fil du temps, si les gens se sentent plus en sécurité lorsqu’ils marchent dans leur quartier.",
+        pifIndicator:
+          "% de la population qui se sent en sécurité lorsqu’elle marche seule la nuit dans son quartier.",
+        options: [
+          {
+            id: "a",
+            icon: "🚶",
+            label: "Option A",
+            text:
+              "% des habitant·e·s qui déclarent se sentir en sécurité lorsqu’ils marchent seuls la nuit dans leur quartier.",
+            correct: true
+          },
+          {
+            id: "b",
+            icon: "📰",
+            label: "Option B",
+            text:
+              "Nombre d’articles sur la criminalité diffusés à la radio locale chaque mois.",
+            correct: false
+          },
+          {
+            id: "c",
+            icon: "🏙️",
+            label: "Option C",
+            text:
+              "% des habitant·e·s qui estiment que le gouvernement de la ville fait globalement du bon travail.",
+            correct: false
+          }
+        ],
+        explanation:
+          "Le projet a besoin d’un indicateur comparable de sécurité perçue dans le temps. L’option A est une version adaptée localement de l’indicateur aligné PIF sur le sentiment de sécurité lorsqu’on marche seul la nuit dans son quartier."
+      },
+      // 2. Capacité d’agir
+      {
+        id: "s2",
+        vitalSign: "Capacité d’agir",
+        project:
+          "Des clubs de jeunes pour la paix sont lancés dans plusieurs villes. L’équipe veut savoir si les participant·e·s se sentent davantage capables " +
+          "d’avoir un impact positif dans leur quartier après un an d’activités.",
+        pifIndicator:
+          "% de personnes qui croient pouvoir avoir un impact positif dans leur quartier.",
+        options: [
+          {
+            id: "a",
+            icon: "🧑‍🎓",
+            label: "Option A",
+            text:
+              "Nombre de formations en leadership auxquelles les jeunes participant·e·s assistent pendant le projet.",
+            correct: false
+          },
+          {
+            id: "b",
+            icon: "🗳️",
+            label: "Option B",
+            text:
+              "% des jeunes participant·e·s qui sont d’accord ou tout à fait d’accord avec l’affirmation : Je peux avoir un impact positif dans mon quartier.",
+            correct: true
+          },
+          {
+            id: "c",
+            icon: "📣",
+            label: "Option C",
+            text:
+              "% des jeunes qui déclarent que les dirigeant·e·s locaux devraient davantage écouter les jeunes.",
+            correct: false
+          }
+        ],
+        explanation:
+          "L’indicateur de capacité d’agir du PIF porte sur la perception de sa capacité à avoir un impact positif. L’option B conserve ce construit en adaptant la formulation aux jeunes participant·e·s et à une échelle d’accord."
+      },
+      // 3. Polarisation – volonté de recourir à la violence
+      {
+        id: "s3",
+        vitalSign: "Polarisation / Cohésion sociale",
+        project:
+          "Dans une zone marquée par des tensions entre deux groupes ethniques, un projet de dialogue vise à réduire le soutien à l’usage de la violence " +
+          "pour défendre les intérêts de groupe. L’équipe veut un indicateur unique pour savoir si les personnes seraient prêtes à recourir à la violence elles-mêmes.",
+        pifIndicator:
+          "% de personnes prêtes à recourir à la violence pour défendre les intérêts de leur groupe.",
+        options: [
+          {
+            id: "a",
+            icon: "⚔️",
+            label: "Option A",
+            text:
+              "% des répondant·e·s qui déclarent qu’ils seraient personnellement prêts à recourir à la violence pour défendre ou faire avancer les intérêts de leur groupe.",
+            correct: true
+          },
+          {
+            id: "b",
+            icon: "📰",
+            label: "Option B",
+            text:
+              "% des répondant·e·s qui pensent que la violence est courante en politique dans leur pays.",
+            correct: false
+          },
+          {
+            id: "c",
+            icon: "🕊️",
+            label: "Option C",
+            text:
+              "% des répondant·e·s qui disent que la violence est toujours mauvaise dans n’importe quelle situation.",
+            correct: false
+          }
+        ],
+        explanation:
+          "L’indicateur du PIF porte sur la volonté de recourir à la violence pour des intérêts de groupe. L’option A est une adaptation directe et contextualisée de ce construit."
+      },
+      // 4. Légitimité institutionnelle – prise de décision inclusive
+      {
+        id: "s4",
+        vitalSign: "Légitimité institutionnelle",
+        project:
+          "Un programme de gouvernance municipale vise à rendre la prise de décision locale plus inclusive et plus réactive vis-à-vis des habitant·e·s. " +
+          "L’équipe a besoin d’un indicateur qui reflète si des personnes comme elles se sentent incluses dans les décisions locales.",
+        pifIndicator:
+          "% de personnes qui estiment que la prise de décision est inclusive et réactive à leurs besoins.",
+        options: [
+          {
+            id: "a",
+            icon: "📋",
+            label: "Option A",
+            text:
+              "% des habitant·e·s qui ont le sentiment que des personnes comme eux/elles sont incluses dans les décisions du gouvernement local et peuvent les influencer.",
+            correct: true
+          },
+          {
+            id: "b",
+            icon: "🏢",
+            label: "Option B",
+            text:
+              "% des habitant·e·s qui ont visité la mairie au cours de l’année écoulée.",
+            correct: false
+          },
+          {
+            id: "c",
+            icon: "📱",
+            label: "Option C",
+            text:
+              "% des habitant·e·s qui suivent le ou la maire sur les réseaux sociaux.",
+            correct: false
+          }
+        ],
+        explanation:
+          "L’option A reflète l’indicateur aligné sur la prise de décision inclusive et réactive, tout en le situant dans le contexte du gouvernement local et des personnes comme eux/elles."
+      },
+      // 5. Légitimité institutionnelle – satisfaction vis-à-vis des services
+      {
+        id: "s5",
+        vitalSign: "Légitimité institutionnelle",
+        project:
+          "Un programme de réforme du secteur de la justice veut savoir si les gens sont davantage satisfaits des services reçus des tribunaux et de la police après les réformes.",
+        pifIndicator:
+          "% de personnes satisfaites des services reçus lorsqu’elles sollicitent l’aide des autorités.",
+        options: [
+          {
+            id: "a",
+            icon: "🚔",
+            label: "Option A",
+            text:
+              "% de personnes qui ont eu une interaction avec la police ou les tribunaux au cours de l’année écoulée.",
+            correct: false
+          },
+          {
+            id: "b",
+            icon: "⚖️",
+            label: "Option B",
+            text:
+              "% de personnes satisfaites des services reçus la dernière fois qu’elles ont demandé de l’aide à la police ou aux tribunaux.",
+            correct: true
+          },
+          {
+            id: "c",
+            icon: "🧾",
+            label: "Option C",
+            text:
+              "% de personnes qui déclarent que la justice devrait être gratuite pour tout le monde.",
+            correct: false
+          }
+        ],
+        explanation:
+          "L’indicateur aligné porte sur la satisfaction vis-à-vis des services reçus des autorités. L’option B conserve ce focus tout en précisant la police et les tribunaux."
+      },
+      // 6. Investissements en faveur de la paix
+      {
+        id: "s6",
+        vitalSign: "Investissements en faveur de la paix/de la violence",
+        project:
+          "Un comité local de paix a défini trois priorités de paix pour l’année à venir. " +
+          "Il souhaite suivre le temps et l’argent que la communauté investit réellement dans ces priorités.",
+        pifIndicator:
+          "Valeur monétaire du temps et des ressources investis dans les priorités identifiées pour soutenir la paix.",
+        options: [
+          {
+            id: "a",
+            icon: "💰",
+            label: "Option A",
+            text:
+              "Valeur totale estimée (argent et temps de bénévolat) investie dans les priorités de paix convenues au cours des 12 derniers mois.",
+            correct: true
+          },
+          {
+            id: "b",
+            icon: "📅",
+            label: "Option B",
+            text:
+              "Nombre de réunions de paix organisées au cours des 12 derniers mois.",
+            correct: false
+          },
+          {
+            id: "c",
+            icon: "📻",
+            label: "Option C",
+            text:
+              "% de membres de la communauté qui ont entendu parler du comité de paix à la radio.",
+            correct: false
+          }
+        ],
+        explanation:
+          "L’indicateur du PIF suit la valeur monétaire du temps et des ressources investis dans les priorités de paix. L’option A est une adaptation directe avec une période de référence claire."
+      }
+    ];
+
+    const introScreen = document.getElementById("intro-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreChipEl = document.getElementById("score-chip");
+    const scenarioNumberEl = document.getElementById("scenario-number");
+    const scenarioTotalEl = document.getElementById("scenario-total");
+    const scenarioTextEl = document.getElementById("scenario-text");
+    const scenarioVitalEl = document.getElementById("scenario-vital");
+    const optionsListEl = document.getElementById("options-list");
+    const feedbackBoxEl = document.getElementById("feedback-box");
+    const feedbackEmojiEl = document.getElementById("feedback-emoji");
+    const feedbackTitleTextEl = document.getElementById("feedback-title-text");
+    const feedbackTextEl = document.getElementById("feedback-text");
+    const alignedIndicatorBoxEl = document.getElementById("aligned-indicator-box");
+    const alignedIndicatorTextEl = document.getElementById("aligned-indicator-text");
+
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    scenarioTotalEl.textContent = scenarios.length.toString();
+
+    function startGame() {
+      introScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      currentIndex = 0;
+      score = 0;
+      updateScoreChip();
+      loadScenario();
+    }
+
+    function restartGame() {
+      currentIndex = 0;
+      score = 0;
+      updateScoreChip();
+      loadScenario();
+    }
+
+    function loadScenario() {
+      const scenario = scenarios[currentIndex];
+      answered = false;
+      nextBtn.disabled = true;
+
+      scenarioNumberEl.textContent = (currentIndex + 1).toString();
+      scenarioTextEl.textContent = scenario.project;
+      scenarioVitalEl.textContent = "Signe vital principal : " + scenario.vitalSign;
+
+      // Réinitialiser le retour
+      feedbackEmojiEl.textContent = "💡";
+      feedbackTitleTextEl.textContent = "Répondez au scénario pour voir le retour.";
+      feedbackTextEl.textContent =
+        "Choisissez l’option qui correspond le mieux à l’indicateur aligné et à une adaptation appropriée.";
+      alignedIndicatorBoxEl.classList.add("hidden");
+      alignedIndicatorTextEl.textContent = "";
+
+      // Construire les options
+      optionsListEl.innerHTML = "";
+      scenario.options.forEach((opt) => {
+        const card = document.createElement("div");
+        card.className = "option-card";
+        card.dataset.optionId = opt.id;
+
+        const iconSpan = document.createElement("div");
+        iconSpan.className = "option-icon";
+        iconSpan.textContent = opt.icon;
+
+        const bodyDiv = document.createElement("div");
+        bodyDiv.className = "option-body";
+
+        const labelDiv = document.createElement("div");
+        labelDiv.className = "option-label";
+        labelDiv.textContent = opt.label;
+
+        const textDiv = document.createElement("div");
+        textDiv.textContent = opt.text;
+
+        bodyDiv.appendChild(labelDiv);
+        bodyDiv.appendChild(textDiv);
+
+        card.appendChild(iconSpan);
+        card.appendChild(bodyDiv);
+
+        card.addEventListener("click", () => handleOptionClick(opt, card));
+
+        optionsListEl.appendChild(card);
+      });
+    }
+
+    function handleOptionClick(option, cardElement) {
+      if (answered) return;
+      answered = true;
+
+      const scenario = scenarios[currentIndex];
+
+      // Désactiver toutes les cartes
+      document.querySelectorAll(".option-card").forEach((c) => {
+        c.classList.add("disabled");
+      });
+
+      // Marquer la bonne option
+      scenario.options.forEach((opt) => {
+        const card = optionsListEl.querySelector(
+          `.option-card[data-option-id="${opt.id}"]`
+        );
+        if (!card) return;
+        if (opt.correct) {
+          card.classList.add("correct");
+        }
+      });
+
+      if (option.correct) {
+        score++;
+        cardElement.classList.add("correct");
+        feedbackEmojiEl.textContent = "✅";
+        feedbackTitleTextEl.textContent = "Bon choix !";
+        feedbackTextEl.textContent = scenario.explanation;
+      } else {
+        cardElement.classList.add("incorrect");
+        feedbackEmojiEl.textContent = "🤔";
+        feedbackTitleTextEl.textContent = "Ce n’est pas la meilleure correspondance.";
+        feedbackTextEl.textContent =
+          scenario.explanation +
+          " Observez comment l’option correcte reste proche de l’indicateur aligné tout en s’adaptant au contexte du projet.";
+      }
+
+      updateScoreChip();
+
+      alignedIndicatorBoxEl.classList.remove("hidden");
+      alignedIndicatorTextEl.textContent = scenario.pifIndicator;
+
+      nextBtn.disabled = currentIndex >= scenarios.length - 1;
+    }
+
+    function goToNextScenario() {
+      if (currentIndex < scenarios.length - 1) {
+        currentIndex++;
+        loadScenario();
+      }
+    }
+
+    function updateScoreChip() {
+      scoreChipEl.textContent = `Score : ${score} / ${currentIndex}`;
+    }
+
+    // Écouteurs
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", restartGame);
+    nextBtn.addEventListener("click", goToNextScenario);
+  </script>
+</body>
+</html>
